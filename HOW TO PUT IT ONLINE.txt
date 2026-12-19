@@ -1,0 +1,40 @@
+NICK'S INVOICES
+
+TRY IT ON THIS PC
+  Double-click index.html.
+  (Invoices saved this way stay with this copy. To move them to the
+  online version later: Download Backup here, then Restore there.)
+
+PUT IT ON GITHUB (free)
+  1. Sign in at https://github.com and click  + > New repository.
+  2. Name it  invoices , choose Public, click Create repository.
+  3. Click "uploading an existing file" and drag in these 5 files:
+       index.html   sw.js   manifest.webmanifest
+       icon-192.png   icon-512.png
+     Click Commit changes.
+  4. Go to Settings > Pages. Under Branch pick  main , click Save.
+  5. Wait a minute or two. Your address will be:
+       https://YOUR-GITHUB-NAME.github.io/invoices/
+
+PUT IT ON THE PHONE
+  Open that address on the phone, then:
+    Android (Chrome):  menu (three dots) > Add to Home screen / Install
+    iPhone (Safari):   Share > Add to Home Screen
+  On iPhone do this BEFORE entering invoices, and always open it from
+  the Home Screen icon.
+
+WHERE THE INVOICES ARE
+  Invoices and photos are saved on the device you typed them into. They
+  are never sent to GitHub. The phone and the PC each keep their own list.
+
+  To copy them across: press Download Backup on one, send yourself that
+  file, then press Restore on the other. It adds what is missing and keeps
+  the newest version of each invoice. Deleted invoices do not carry over:
+  delete them on both.
+
+KEEP THEM SAFE
+  - Press Download Backup every week or so and keep the file somewhere
+    else. If the phone is lost or the browser's data is cleared, that file
+    is the only copy.
+  - NEVER upload a backup file to GitHub. It has customers' names,
+    addresses and phone numbers in it, and the repository is public.

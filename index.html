@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" data-view="form">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nick's Invoices</title>
+<meta name="theme-color" content="#1a1c1d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Invoices">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --page: #322a25; --panel: #1a1c1d; --panel2: #202223; --bar: #271f18; --amber: #332700;
+    --edge: #7d736b; --line: #45484a; --input: #393a3a; --input-line: #5d6163;
+    --red: #a0152e; --red-hover: #bb1c39; --red-text: #ef4d66; --grey: #3e4548; --grey-hover: #50595d;
+    --text: #dedad4; --muted: #a9a298; --warn: #f0c661;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; padding: 18px 12px; background: var(--page); color: var(--text); font: 15px/1.4 Arial, Helvetica, sans-serif; }
+  .container { max-width: 1100px; margin: 0 auto; background: var(--panel); border: 2px solid var(--edge); display: flex; flex-direction: column; }
+
+  header { padding: 14px 20px 10px; text-align: center; border-bottom: 3px solid var(--red); }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: .5px; color: var(--red-text); }
+  .biz { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; }
+  .biz b { font-size: 22px; color: var(--red-text); }
+  .biz span { font-size: 14px; line-height: 1.2; }
+  .contact { display: flex; justify-content: space-between; font-size: 13px; }
+
+  button, .pick { font: inherit; color: #fff; background: var(--red); border: 0; border-radius: 2px; padding: 8px 16px; cursor: pointer; }
+  button:hover, .pick:hover { background: var(--red-hover); }
+  button.grey, .pick.grey { background: var(--grey); }
+  button.grey:hover, .pick.grey:hover { background: var(--grey-hover); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible, .pick:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 20px; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .find { flex: 1; min-width: 250px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; }
+  input { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--input); border: 1px solid var(--input-line); border-radius: 0; padding: 8px 10px; }
+  input::placeholder { color: #9b958d; }
+  input[type=date] { min-height: 38px; -webkit-appearance: none; appearance: none; }
+  .notice { padding: 8px 20px; font-size: 14px; border-bottom: 1px solid var(--line); background: var(--panel2); color: var(--muted); }
+  .notice.warn { background: var(--amber); color: var(--warn); }
+  .tabs { display: none; }
+
+  main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+  section { padding: 16px 20px 22px; }
+  #listView { border-left: 1px solid var(--line); background: var(--panel2); align-self: stretch; min-height: 480px; }
+  h2 { margin: 0 0 12px; font-size: 19px; }
+  .field { margin-bottom: 12px; }
+  label.cap, .cap { display: block; margin-bottom: 3px; font-size: 12px; font-weight: bold; letter-spacing: .2px; text-transform: uppercase; }
+  .cap i { font-style: normal; font-weight: normal; text-transform: none; color: var(--muted); }
+  .err { color: #ff8a9b; font-size: 14px; margin-top: 3px; }
+  .bad { border-color: var(--red-text); box-shadow: 0 0 0 1px var(--red-text); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+
+  #known { background: var(--panel2); border: 1px solid var(--input-line); padding: 10px 12px; margin-bottom: 12px; }
+  #known > div + div { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  #known button { margin-top: 8px; }
+
+  .photo { margin: 0 -20px 14px; padding: 12px 20px; background: var(--amber); border: solid var(--line); border-width: 1px 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pick { position: relative; display: inline-block; }
+  .pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; cursor: pointer; font-size: 0; }
+  .photo img { display: block; max-width: 100%; max-height: 220px; margin-bottom: 10px; border: 1px solid var(--edge); }
+  @media (hover: hover) and (pointer: fine) { .camera { display: none; } }   /* a PC has no camera button to offer */
+  #total { font-size: 20px; font-weight: bold; }
+  #save { font-size: 17px; font-weight: bold; padding: 12px 24px; }
+
+  .empty { padding: 26px 10px; text-align: center; font-style: italic; color: var(--muted); }
+  .customer { margin: 0 0 18px; }
+  .who { padding: 10px 12px; background: var(--bar); border: 1px solid var(--edge); }
+  .who .name { font-size: 19px; font-weight: bold; }
+  .card { display: block; width: 100%; text-align: left; color: inherit; background: var(--panel); border: 1px solid var(--line); padding: 10px 12px; margin-bottom: 8px; }
+  .customer .card { margin: 0; border-top: 0; }
+  .card:hover { background: #2a2d2f; border-color: var(--edge); }
+  .card.fresh { border-left: 5px solid var(--red-text); }
+  .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .line .name, .amount { font-weight: bold; font-size: 16px; }
+  .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .meta { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .name { overflow-wrap: anywhere; }
+  .badge { display: inline-block; font-size: 12px; font-weight: normal; color: #fff; background: var(--red); border-radius: 2px; padding: 1px 7px; white-space: nowrap; vertical-align: 2px; }
+  a { color: #ff97a7; }
+
+  dialog { width: calc(100% - 24px); max-width: 620px; max-height: calc(100dvh - 24px); overflow: auto; color: var(--text); background: var(--panel); border: 2px solid var(--edge); padding: 18px 20px; }
+  dialog::backdrop { background: rgba(0, 0, 0, .7); }
+  #ask { max-width: 440px; font-size: 16px; }
+  dialog .btns { margin-top: 16px; }
+  dl { margin: 0; } dt { font-size: 12px; font-weight: bold; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+  dd { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+  #viewPhoto { display: block; max-width: 100%; max-height: 46vh; margin-top: 4px; border: 1px solid var(--edge); cursor: zoom-in; }
+  #viewPhoto.big { max-width: none; max-height: none; cursor: zoom-out; }
+  .scroll { overflow: auto; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); z-index: 9; padding: 12px 18px; background: #1f5a35; color: #fff; border: 1px solid #4b9b69; font-size: 16px; }
+  #toast.error { background: #7a1022; border-color: var(--red-text); }
+
+  @media (max-width: 820px) {
+    body { padding: 0; } .container { border: 0; min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); padding-top: env(safe-area-inset-top); }
+    header { padding: 10px 12px 8px; } h1 { font-size: 20px; } .biz b { font-size: 17px; } .biz span { font-size: 12px; }
+    .contact { font-size: 11px; gap: 8px; }
+    .bar { display: contents; }
+    .find { min-width: 0; flex: none; padding: 10px 12px; background: var(--bar); }
+    #newBtn { display: none; }
+    .tools { order: 9; margin-top: auto; padding: 14px 12px; background: var(--bar); border-top: 1px solid var(--line); } .tools button { flex: 1 1 40%; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bar); border-bottom: 1px solid var(--line); }
+    .tabs button { background: none; color: var(--muted); border-bottom: 4px solid transparent; font-size: 16px; padding: 10px 6px; border-radius: 0; }
+    .tabs button[aria-pressed=true] { color: #fff; font-weight: bold; border-color: var(--red-text); }
+    main { display: block; } section { padding: 14px 12px 20px; } #listView { border-left: 0; min-height: 0; background: none; }
+    html[data-view=form] #listView, html[data-view=list] #formView { display: none; }
+    .notice { padding: 8px 12px; } .photo { margin: 0 -12px 14px; padding: 12px; }
+    button, .pick { min-height: 44px; } .photo .pick { flex: 1; text-align: center; padding: 12px 8px; }
+    input { padding: 10px; } input[type=date] { min-height: 44px; } #save { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Nick's Refrigeration &amp; Advanced Appliance</h1>
+    <div class="biz"><b>663-5610</b><span>200 Colby St<br>Spencerport, New York 14559</span><b>293-9290</b></div>
+    <div class="contact"><span>www.nicksrefrigeration&amp;appliance.com</span><span>Email: nicksfrigeration@gmail.com</span></div>
+  </header>
+
+  <div class="bar">
+    <div class="find"><input type="search" id="search" placeholder="Search name, phone or address..." aria-label="Search name, phone or address" autocomplete="off"></div>
+    <button id="newBtn">+ New Invoice</button>
+    <div class="tools">
+      <button class="grey" id="backupBtn">Download Backup</button>
+      <button class="grey" id="restoreBtn">Restore</button>
+      <button class="grey" id="csvBtn">Export CSV</button>
+      <button id="installBtn" hidden>Install App</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabForm">New Invoice</button>
+    <button id="tabList">Invoices</button>
+  </div>
+  <div class="notice warn" id="iosNote" hidden>On iPhone, add this to your Home Screen before you start (Share button, then Add to Home Screen). Safari can erase data from sites that aren't on the Home Screen.</div>
+  <div class="notice" id="backupNote" hidden></div>
+
+  <main>
+    <section id="formView">
+      <h2 id="formTitle">New Invoice</h2>
+      <div class="two">
+        <div class="field"><label class="cap" for="phone">Phone</label><input type="tel" id="phone" autocomplete="off" aria-describedby="phoneErr"><div class="err" id="phoneErr"></div></div>
+        <div class="field"><label class="cap" for="date">Date</label><input type="date" id="date" aria-describedby="dateErr"><div class="err" id="dateErr"></div></div>
+      </div>
+      <div class="field"><label class="cap" for="name">Name</label><input type="text" id="name" autocomplete="off" autocapitalize="words" aria-describedby="nameErr"><div class="err" id="nameErr"></div></div>
+      <div id="known" hidden></div>
+      <div class="field"><label class="cap" for="address">Address</label><input type="text" id="address" autocomplete="off" autocapitalize="words" aria-describedby="addressErr"><div class="err" id="addressErr"></div></div>
+      <div class="photo">
+        <span class="cap">Photo <i>(optional)</i></span>
+        <img id="formPhoto" alt="Photo attached to this invoice" hidden>
+        <div class="btns">
+          <label class="pick camera">Take a Photo<input type="file" id="camera" accept="image/*" capture="environment"></label>
+          <label class="pick">Choose a Photo<input type="file" id="gallery" accept="image/*"></label>
+          <button class="grey" id="removePhoto" hidden>Remove Photo</button>
+        </div>
+      </div>
+      <div class="field"><label class="cap" for="total">Total cash <i>(optional)</i></label><input type="text" id="total" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="totalErr"><div class="err" id="totalErr"></div></div>
+      <div class="btns"><button id="save">Save Invoice</button><button class="grey" id="clearBtn">Clear Form</button></div>
+    </section>
+
+    <section id="listView">
+      <h2 id="listTitle">Invoices</h2>
+      <div id="list"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="view" aria-labelledby="viewName">
+  <h2 id="viewName"></h2>
+  <dl id="viewInfo"></dl>
+  <div class="scroll"><img id="viewPhoto" alt="Photo of this invoice. Tap to enlarge." hidden></div>
+  <div class="btns"><button id="viewEdit">Edit</button><button id="viewAgain">New Invoice for Them</button><button class="grey" id="viewDelete">Delete</button><button class="grey" id="viewClose">Close</button></div>
+</dialog>
+<dialog id="ask"><div id="askText"></div><div class="btns"><button id="askYes"></button><button id="askNo" class="grey"></button></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const FIELDS = ['phone', 'date', 'name', 'address', 'total'];
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+let invoices = [], customers = [], customerOf = new Map();   // everything saved, and who each invoice belongs to
+let editing = null, photo = null, baseline = '', photoChanged = false;   // what is on the form; photo is {type, buf}
+let shown = 50, freshId = null, lastBackup = '';
+
+/* ---------- storage: IndexedDB on this device, survives refresh and restart ---------- */
+let dbp = null;
+function openDB() {
+  return dbp ??= new Promise((ok, no) => {
+    const r = indexedDB.open('nicks_invoices', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('invoices', { keyPath: 'id' }); r.result.createObjectStore('photos'); r.result.createObjectStore('kv'); };
+    r.onsuccess = () => { r.result.onclose = () => { dbp = null; }; ok(r.result); };
+    r.onerror = () => { dbp = null; no(r.error); };
+  });
+}
+async function tx(stores, mode, fn, retry = true) {
+  const db = await openDB(); let t;
+  // phones drop the connection when the app sits in the background, so reopen it once
+  try { t = db.transaction(stores, mode, { durability: 'strict' }); } catch (e) { if (!retry) throw e; dbp = null; return tx(stores, mode, fn, false); }
+  return new Promise((ok, no) => { const q = fn(t); t.oncomplete = () => ok(q && q.result); t.onabort = () => no(t.error || new Error('storage stopped')); });
+}
+const get = (store, key) => tx([store], 'readonly', t => t.objectStore(store).get(key));
+const putKV = (key, value) => tx(['kv'], 'readwrite', t => t.objectStore('kv').put(value, key));
+const putInvoice = (inv, ph) => tx(['invoices', 'photos'], 'readwrite', t => {
+  t.objectStore('invoices').put(inv);
+  if (ph) t.objectStore('photos').put(ph, inv.id); else t.objectStore('photos').delete(inv.id);
+});
+
+/* ---------- helpers ---------- */
+let toastTimer;
+function toast(msg, error = false) {
+  const t = $('toast'); t.textContent = msg; t.className = error ? 'error' : ''; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, error ? 7000 : 4000);
+}
+function ask(msg, yes, no) {
+  return new Promise(ok => {
+    const d = $('ask'); let answer = false;
+    $('askText').textContent = msg; $('askYes').textContent = yes; $('askNo').textContent = no;
+    $('askYes').onclick = () => { answer = true; d.close(); }; $('askNo').onclick = () => d.close();
+    d.onclose = () => ok(answer); d.showModal();
+  });
+}
+const why = e => e && e.name === 'QuotaExceededError' ? 'this device is out of storage space.' : (e && e.message) || 'unknown problem.';
+const digits = s => String(s || '').replace(/\D/g, '');
+const plain = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const money = n => n == null ? '' : (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const niceDate = d => { const x = new Date(d + 'T00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const newId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+const blobOf = p => new Blob([p.buf], { type: p.type });
+function setImage(img, p) {
+  if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+  img.hidden = !p; if (p) img.src = URL.createObjectURL(blobOf(p)); else img.removeAttribute('src');
+}
+function setView(v) {
+  document.documentElement.dataset.view = v;
+  $('tabForm').setAttribute('aria-pressed', v === 'form'); $('tabList').setAttribute('aria-pressed', v === 'list');
+}
+
+/* ---------- who is the same customer ---------- */
+// 555-0142 and 585-555-0142 are the same number; two different area codes are not
+function samePhone(a, b) {
+  a = digits(a); b = digits(b); if (a.length < 7 || b.length < 7) return false;
+  const n = Math.min(a.length, b.length) >= 10 ? 10 : 7; return a.slice(-n) === b.slice(-n);
+}
+// Same phone, or same name at the same house. Two people who are both "Gary" stay separate.
+function groupCustomers() {
+  invoices.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const parent = new Map(invoices.map(i => [i, i])), buckets = new Map();
+  const root = i => { while (parent.get(i) !== i) { parent.set(i, parent.get(parent.get(i))); i = parent.get(i); } return i; };
+  const join = (key, inv, same) => {
+    const b = buckets.get(key) || []; if (!b.length) buckets.set(key, b);
+    for (const other of b) if (same(other)) parent.set(root(inv), root(other));
+    b.push(inv);
+  };
+  for (const inv of invoices) {
+    join('p' + digits(inv.phone).slice(-7), inv, o => samePhone(o.phone, inv.phone));
+    join('n' + plain(inv.name) + '|' + plain(inv.address).split(' ').slice(0, 2).join(' '), inv, () => true);
+  }
+  const groups = new Map(); customerOf = new Map();
+  for (const inv of invoices) { const r = root(inv); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(inv); customerOf.set(inv.id, groups.get(r)); }
+  customers = [...groups.values()];   // each is newest visit first
+}
+async function reload() {
+  invoices = await tx(['invoices'], 'readonly', t => t.objectStore('invoices').getAll());
+  lastBackup = await get('kv', 'lastBackup') || '';
+  groupCustomers(); renderList(); showKnown(); showBackupNote();
+}
+const channel = 'BroadcastChannel' in window ? new BroadcastChannel('nicks_invoices') : null;
+if (channel) channel.onmessage = () => reload().catch(console.error);   // another tab saved something
+async function changed() { await reload(); if (channel) channel.postMessage('changed'); }
+
+/* ---------- invoice list and search ---------- */
+function matches(inv, q) {
+  if (/^[\d\s()+.\-]+$/.test(q) && digits(q) && (digits(inv.phone).includes(digits(q)) || samePhone(q, inv.phone))) return true;
+  const hay = plain(inv.name + ' ' + inv.address), words = plain(q).split(' ').filter(Boolean);
+  return words.length > 0 && words.every(w => hay.includes(w));
+}
+function card(inv, inCustomer) {
+  const n = customerOf.get(inv.id).length;
+  const left = inCustomer ? el('span', { className: 'name', textContent: niceDate(inv.date) })
+    : el('span', { className: 'name' }, inv.name + ' ', el('span', { className: 'badge', textContent: plural(n, 'visit') }));
+  const details = [inCustomer ? null : niceDate(inv.date), inCustomer && customerOf.get(inv.id)[0].name !== inv.name ? inv.name : null, inv.phone, inv.address, inv.hasPhoto ? 'Photo' : null];
+  const b = el('button', { className: 'card' + (inv.id === freshId ? ' fresh' : '') },
+    el('div', { className: 'line' }, left, el('span', { className: 'amount', textContent: money(inv.total) })),
+    el('div', { className: 'meta', textContent: details.filter(Boolean).join('  |  ') }));
+  b.onclick = () => openInvoice(inv.id); return b;
+}
+function renderList() {
+  const q = $('search').value.trim(), list = $('list'); list.replaceChildren();
+  $('tabList').textContent = `Invoices (${invoices.length})`;
+  if (!invoices.length) { $('listTitle').textContent = 'Invoices'; list.append(el('div', { className: 'empty', textContent: 'No invoices saved yet. Fill out the form, then press Save Invoice.' })); return; }
+  let total;
+  if (!q) {
+    total = invoices.length; $('listTitle').textContent = `All Invoices (${total})`;
+    list.append(...invoices.slice(0, shown).map(i => card(i, false)));
+  } else {
+    const hits = customers.filter(c => c.some(i => matches(i, q))); total = hits.length;
+    $('listTitle').textContent = `${plural(total, 'customer')} found`;
+    if (!total) list.append(el('div', { className: 'empty', textContent: `Nothing saved for "${q}". Check the spelling, or try the phone number.` }));
+    for (const c of hits.slice(0, shown)) {
+      const paid = c.filter(i => i.total != null), sum = paid.reduce((s, i) => s + Math.round(i.total * 100), 0) / 100;
+      list.append(el('div', { className: 'customer' },
+        el('div', { className: 'who' },
+          el('div', { className: 'line' }, el('span', { className: 'name' }, c[0].name + ' ', el('span', { className: 'badge', textContent: plural(c.length, 'visit') })), el('span', { className: 'amount', textContent: paid.length ? money(sum) : '' })),
+          el('div', { textContent: c[0].address }), el('a', { href: 'tel:' + c[0].phone.replace(/[^\d+]/g, ''), textContent: c[0].phone })),
+        ...c.map(i => card(i, true))));
+    }
+  }
+  if (total > shown) { const more = el('button', { className: 'grey', textContent: `Show more (${total - shown} left)` }); more.onclick = () => { shown += 50; renderList(); }; list.append(more); }
+}
+
+/* ---------- viewing one invoice ---------- */
+let viewId = null;
+async function openInvoice(id) {
+  const inv = invoices.find(i => i.id === id); if (!inv) return;
+  viewId = id; const visits = customerOf.get(id), n = visits.length - visits.indexOf(inv);
+  $('viewName').textContent = inv.name;
+  const row = (k, v) => [el('dt', { textContent: k }), el('dd', {}, v)];
+  $('viewInfo').replaceChildren(...row('Phone', el('a', { href: 'tel:' + inv.phone.replace(/[^\d+]/g, ''), textContent: inv.phone })), ...row('Address', inv.address),
+    ...row('Date', `${niceDate(inv.date)} (visit ${n} of ${visits.length})`), ...row('Total cash', inv.total == null ? 'Not entered' : money(inv.total)),
+    ...(inv.updatedAt !== inv.createdAt ? row('Last edited', new Date(inv.updatedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })) : []),
+    ...(inv.hasPhoto ? [el('dt', { textContent: 'Photo' })] : []));
+  $('viewPhoto').className = ''; setImage($('viewPhoto'), null); $('view').showModal();
+  if (inv.hasPhoto) {
+    try { const p = await get('photos', id); if (viewId === id) setImage($('viewPhoto'), p); } catch (e) { toast('Could not open the photo: ' + why(e), true); }
+  }
+}
+async function deleteInvoice() {
+  const inv = invoices.find(i => i.id === viewId); if (!inv) return;
+  if (!await ask(`Delete ${inv.name}'s invoice from ${niceDate(inv.date)}? This can't be undone.`, 'Delete', 'Keep It')) return;
+  try {
+    await tx(['invoices', 'photos'], 'readwrite', t => { t.objectStore('invoices').delete(inv.id); t.objectStore('photos').delete(inv.id); });
+    $('view').close(); if (editing === inv.id) await fillForm(); await changed(); toast('Invoice deleted.');
+  } catch (e) { toast('Could not delete: ' + why(e), true); }
+}
+
+/* ---------- the form ---------- */
+const readForm = () => Object.fromEntries(FIELDS.map(f => [f, $(f).value.trim()]));
+const isDirty = () => photoChanged || JSON.stringify(readForm()) !== baseline;
+function setErrors(errors = {}) { for (const f of FIELDS) { $(f + 'Err').textContent = errors[f] || ''; $(f).classList.toggle('bad', !!errors[f]); $(f).setAttribute('aria-invalid', !!errors[f]); } }
+function showForm(v) {
+  for (const f of FIELDS) $(f).value = v[f] ?? '';
+  setErrors(); setImage($('formPhoto'), photo); $('removePhoto').hidden = !photo;
+  $('formTitle').textContent = editing ? 'Edit Invoice' : 'New Invoice'; $('tabForm').textContent = editing ? 'Edit Invoice' : 'New Invoice';
+  $('save').textContent = editing ? 'Save Changes' : 'Save Invoice'; $('clearBtn').textContent = editing ? 'Cancel Editing' : 'Clear Form';
+  showKnown();
+}
+// blank form, a form started for a known customer, or an existing invoice to edit
+async function fillForm(v = {}, id = null, ph = null) {
+  clearTimeout(draftTimer); editing = id; photo = ph; photoChanged = false;
+  showForm({ date: today(), ...v }); baseline = JSON.stringify(readForm());
+  await tx(['kv'], 'readwrite', t => { t.objectStore('kv').delete('draft'); t.objectStore('kv').delete('draftPhoto'); });
+}
+async function okToReplaceForm() { return !isDirty() || ask('The form has something on it you have not saved. Throw it away?', 'Throw Away', 'Keep It'); }
+function parseTotal(s) {
+  s = s.replace(/[$,\s]/g, ''); if (!s) return null;
+  return /^-?(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(s) ? Number(s) : NaN;
+}
+let saving = false;
+async function save() {
+  if (saving) return;
+  const v = readForm(), total = parseTotal(v.total), errors = {};
+  if (!v.phone) errors.phone = 'Enter a phone number.'; else if (digits(v.phone).length < 7) errors.phone = 'That number looks too short.';
+  if (!v.date) errors.date = 'Pick a date.'; if (!v.name) errors.name = 'Enter a name.'; if (!v.address) errors.address = 'Enter an address.';
+  if (Number.isNaN(total)) errors.total = 'Use a number like 152.96, or leave it blank.';
+  setErrors(errors);
+  const bad = FIELDS.find(f => errors[f]); if (bad) { $(bad).focus(); return toast('Not saved yet. Fix the boxes marked in red.', true); }
+  saving = true; $('save').disabled = true;
+  try {
+    const now = new Date().toISOString(), old = invoices.find(i => i.id === editing);
+    const inv = { id: editing || newId(), phone: v.phone, date: v.date, name: v.name, address: v.address, total, hasPhoto: !!photo, createdAt: old ? old.createdAt : now, updatedAt: now };
+    await putInvoice(inv, photo);
+    const wasEdit = !!editing; freshId = inv.id; $('search').value = ''; await fillForm(); await changed(); setView('list');
+    const visits = customerOf.get(inv.id), n = visits.length - visits.findIndex(i => i.id === inv.id), at = invoices.findIndex(i => i.id === inv.id);
+    if (at >= shown) { shown = at + 10; renderList(); }
+    const c = document.querySelector('.fresh'); if (c) c.scrollIntoView({ block: 'nearest' });
+    toast(wasEdit ? 'Changes saved.' : `Saved. This is visit ${n} for ${inv.name}.`);
+  } catch (e) { console.error(e); toast('Could not save: ' + why(e), true); }
+  saving = false; $('save').disabled = false;
+}
+
+// "have I been here before?" while typing
+function showKnown() {
+  const box = $('known'), v = readForm(), name = plain(v.name); box.replaceChildren();
+  const hits = customers.map(c => c.filter(i => i.id !== editing)).filter(c => c.some(i => samePhone(i.phone, v.phone) || (name.length >= 3 && (plain(i.name) + ' ').startsWith(name)))).slice(0, 3);
+  for (const c of hits) {
+    const last = c.find(i => samePhone(i.phone, v.phone)) || c[0];
+    const d = el('div', {}, el('strong', { textContent: last.name }), ` has ${plural(c.length, editing ? 'other visit' : 'past visit')}. Last one: ${niceDate(c[0].date)}.`, el('div', { className: 'meta', textContent: `${last.address}  |  ${last.phone}` }));
+    if (!v.phone || !v.name || !v.address) {
+      const b = el('button', { className: 'grey', textContent: 'Fill In Their Info' });
+      b.onclick = () => { for (const f of ['phone', 'name', 'address']) if (!$(f).value.trim() || (f === 'name' && plain(last.name).startsWith(name))) $(f).value = last[f]; setErrors(); showKnown(); saveDraft(); };
+      d.append(b);
+    }
+    box.append(d);
+  }
+  box.hidden = !hits.length;
+}
+
+/* ---------- unsaved form survives a refresh too ---------- */
+let draftTimer;
+function draftSoon() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 200); }
+function saveDraft(withPhoto = false) {
+  clearTimeout(draftTimer); if (saving) return;
+  const draft = isDirty() ? { v: readForm(), editing, baseline, photoChanged } : null;
+  return tx(['kv'], 'readwrite', t => {
+    const s = t.objectStore('kv'); if (draft) s.put(draft, 'draft'); else s.delete('draft');
+    if (withPhoto === true) { if (photo) s.put(photo, 'draftPhoto'); else s.delete('draftPhoto'); }
+  }).catch(e => toast('Could not keep a copy of the form: ' + why(e), true));
+}
+async function pickPhoto(input) {
+  const file = input.files[0]; input.value = ''; if (!file) return;
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) }), x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.78));
+    photo = { type: 'image/jpeg', buf: await blob.arrayBuffer() };
+  } catch (e) { console.error(e); return toast('Could not open that picture. Try a JPG or PNG.', true); }
+  photoChanged = true; setImage($('formPhoto'), photo); $('removePhoto').hidden = false; await saveDraft(true);
+}
+
+/* ---------- backup, restore, CSV ---------- */
+function showBackupNote() {
+  const n = invoices.filter(i => i.updatedAt > lastBackup).length, note = $('backupNote');
+  note.hidden = !invoices.length; note.classList.toggle('warn', n >= 10);
+  note.textContent = n ? `${plural(n, 'invoice')} not in a backup yet. ${lastBackup ? 'Last backup: ' + new Date(lastBackup).toLocaleDateString('en-US', { dateStyle: 'medium' }) + '.' : 'No backup made so far.'}` : 'Everything is backed up.';
+}
+function download(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+const toDataURL = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+// Valid .json with one invoice per line, so a big backup can be read back a line at a time
+async function backup() {
+  if (!invoices.length) return toast('There are no invoices to back up yet.', true);
+  const at = new Date().toISOString(), all = [...invoices]; $('backupBtn').disabled = true;
+  try {
+    const parts = [`{"app":"nicks-invoices","version":1,"savedAt":"${at}","count":${all.length},"invoices":[\n`];
+    for (const [i, inv] of all.entries()) {
+      const p = inv.hasPhoto ? await get('photos', inv.id) : null;
+      parts.push(new Blob([JSON.stringify(p ? { ...inv, photo: await toDataURL(blobOf(p)) } : inv), i < all.length - 1 ? ',\n' : '\n']));
+    }
+    parts.push(']}\n');
+    const name = `nicks_invoices_backup_${today()}.json`, file = new File(parts, name, { type: 'application/json' });
+    if (IOS && navigator.canShare && navigator.canShare({ files: [file] })) {   // a Home Screen app on iPhone can't download, so use the share sheet
+      if (!await ask(`Backup of ${plural(all.length, 'invoice')} is ready. Pick "Save to Files" on the next screen.`, 'Save Backup', 'Cancel')) return;
+      await navigator.share({ files: [file] });
+    } else download(file, name);
+    lastBackup = at; await putKV('lastBackup', at); showBackupNote(); toast(`Backup of ${plural(all.length, 'invoice')} made.`);
+  } catch (e) { if (e.name !== 'AbortError') { console.error(e); toast('Could not make the backup: ' + why(e), true); } }
+  finally { $('backupBtn').disabled = false; }
+}
+async function* backupInvoices(file) {
+  const r = file.stream().pipeThrough(new TextDecoderStream()).getReader(); let rest = '', first = true, ended = false;
+  const read = line => {
+    line = line.trim(); if (!line) return;
+    if (first) { first = false; if (!line.startsWith('{"app":"nicks-invoices"')) throw new Error('that file is not a backup from this app.'); return; }
+    if (line === ']}') { ended = true; return; }
+    const o = JSON.parse(line.replace(/,$/, ''));
+    if (typeof o.id !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(o.date)) throw new Error('the file is damaged.');
+    return o;
+  };
+  for (;;) {
+    const { done, value } = await r.read(); rest += value || '';
+    const lines = rest.split('\n'); rest = done ? '' : lines.pop();
+    for (const l of lines) { const o = read(l); if (o) yield o; }
+    if (done) break;
+  }
+  if (!ended) throw new Error('the file is cut off or damaged.');
+}
+async function restore(file) {
+  try {
+    let count = 0; for await (const _ of backupInvoices(file)) count++;   // check the whole file before touching anything
+    if (!await ask(`Bring in ${plural(count, 'invoice')} from this backup? Nothing already here gets erased. If an invoice is in both places, the one edited most recently is kept.`, 'Restore', 'Cancel')) return;
+    const have = new Map(invoices.map(i => [i.id, i])); let added = 0, updated = 0;
+    for await (const o of backupInvoices(file)) {
+      const old = have.get(o.id); if (old && old.updatedAt >= String(o.updatedAt || '')) continue;
+      const pic = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? await (await fetch(o.photo)).blob() : null;
+      const made = String(o.createdAt || new Date().toISOString());
+      await putInvoice({ id: o.id, phone: String(o.phone || ''), date: o.date, name: String(o.name || ''), address: String(o.address || ''), total: Number.isFinite(o.total) ? o.total : null, hasPhoto: !!pic, createdAt: made, updatedAt: String(o.updatedAt || made) },
+        pic && { type: pic.type, buf: await pic.arrayBuffer() });
+      if (old) updated++; else added++;
+    }
+    await changed(); setView('list'); toast(`Restored. ${added} added, ${updated} updated.`);
+  } catch (e) { console.error(e); await changed().catch(() => {}); toast('Could not restore: ' + (e instanceof SyntaxError ? 'the file is damaged.' : why(e)), true); }
+}
+function exportCSV() {
+  if (!invoices.length) return toast('There are no invoices to export yet.', true);
+  // a leading = + - @ would run as a formula in Excel
+  const cell = c => { let s = String(c ?? ''); if (typeof c === 'string' && /^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = [['Date', 'Name', 'Phone', 'Address', 'Total', 'Visits', 'Photo'], ...invoices.map(i => [i.date, i.name, i.phone, i.address, i.total, customerOf.get(i.id).length, i.hasPhoto ? 'Yes' : 'No'])];
+  download(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }), `nicks_invoices_${today()}.csv`); toast('CSV exported. It opens in Excel. Photos are not in it.');
+}
+
+/* ---------- start ---------- */
+async function startNew() { if (!await okToReplaceForm()) return; await fillForm(); setView('form'); $('phone').focus(); }
+async function editInvoice() {
+  const inv = invoices.find(i => i.id === viewId); if (!inv || !await okToReplaceForm()) return;
+  try {
+    const p = inv.hasPhoto ? await get('photos', inv.id) : null; $('view').close();
+    await fillForm({ ...inv, total: inv.total == null ? '' : inv.total.toFixed(2) }, inv.id, p || null); setView('form'); $('formView').scrollIntoView({ block: 'nearest' });
+  } catch (e) { toast('Could not open it for editing: ' + why(e), true); }
+}
+async function newForSame() {
+  const inv = invoices.find(i => i.id === viewId); if (!inv || !await okToReplaceForm()) return;
+  $('view').close(); await fillForm({ phone: inv.phone, name: inv.name, address: inv.address }); setView('form'); $('formView').scrollIntoView({ block: 'nearest' });
+}
+async function start() {
+  setView('form');
+  for (const f of FIELDS) $(f).addEventListener('input', () => { $(f + 'Err').textContent = ''; $(f).classList.remove('bad'); if (f === 'phone' || f === 'name' || f === 'address') showKnown(); draftSoon(); });
+  $('save').onclick = save; $('newBtn').onclick = startNew; $('tabForm').onclick = () => setView('form'); $('tabList').onclick = () => setView('list');
+  $('clearBtn').onclick = async () => { if (await okToReplaceForm()) { const was = editing; await fillForm(); if (was) setView('list'); } };
+  $('camera').onchange = e => pickPhoto(e.target); $('gallery').onchange = e => pickPhoto(e.target);
+  $('removePhoto').onclick = () => { photo = null; photoChanged = true; setImage($('formPhoto'), null); $('removePhoto').hidden = true; saveDraft(true); };
+  $('search').oninput = () => { shown = 50; freshId = null; renderList(); if ($('search').value.trim()) setView('list'); };
+  $('viewEdit').onclick = editInvoice; $('viewAgain').onclick = newForSame; $('viewDelete').onclick = deleteInvoice; $('viewClose').onclick = () => $('view').close();
+  $('viewPhoto').onclick = () => $('viewPhoto').classList.toggle('big');
+  $('view').onclose = () => { viewId = null; setImage($('viewPhoto'), null); };
+  $('backupBtn').onclick = backup; $('csvBtn').onclick = exportCSV; $('restoreBtn').onclick = () => $('restoreFile').click();
+  $('restoreFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+  $('iosNote').hidden = !IOS || navigator.standalone === true;
+
+  try {
+    const draft = await get('kv', 'draft'), pic = await get('kv', 'draftPhoto');
+    if (draft) {
+      // an edit whose photo was not touched keeps the photo already saved with the invoice
+      photo = (draft.photoChanged ? pic : draft.editing ? await get('photos', draft.editing) : null) || null;
+      editing = draft.editing; baseline = draft.baseline; photoChanged = draft.photoChanged; showForm(draft.v); toast('Your unfinished invoice is still here.');
+    } else await fillForm();
+    await reload();
+  } catch (e) { console.error(e); return toast('This browser is not letting the app save anything. Turn off private browsing and reopen it.', true); }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the browser never to clear this to free up space
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(console.error);
+}
+let installEvent = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; $('installBtn').hidden = false; });
+$('installBtn').onclick = () => { if (installEvent) installEvent.prompt(); installEvent = null; $('installBtn').hidden = true; };
+start();
+</script>
+</body>
+</html>
